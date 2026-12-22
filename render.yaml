@@ -33,9 +33,9 @@ services:
       - key: INGEST_API_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false
+        value: https://acadaiii.netlify.app
       - key: CORS_ORIGIN_REGEX
-        value: https://.*\.vercel\.app
+        value: https://.*\.(vercel|netlify)\.app
       - key: AUTH_DB_PATH
         value: /tmp/acadai.db
       - key: HF_HOME
