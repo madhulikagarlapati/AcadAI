@@ -1,0 +1,35 @@
+# Environment secrets (NEVER commit real secrets)
+.env
+backend/.env
+frontend/.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Note: backend/vector_store/ (klh.faiss, chunks.json, metadata.json — ~371 KB)
+# IS intentionally tracked so Render boots with a prebuilt index instantly.
+
+# Local SQLite database (users, sessions, saved answers)
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.db-wal
+
+# Node / Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
