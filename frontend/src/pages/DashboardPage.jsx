@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ACADEMIC_QUESTIONS } from "../constants";
+import { VoiceListeningBar, VoiceMicButton } from "../components/VoiceMicButton";
 
 export default function DashboardPage({
   user,
@@ -21,6 +22,7 @@ export default function DashboardPage({
   onAskQuestion,
   onSelectSession,
   onSelectView,
+  voice,
 }) {
   const [heroPrompt, setHeroPrompt] = useState("");
   const firstName = (user?.full_name || "Student").trim().split(/\s+/)[0];
@@ -61,12 +63,19 @@ export default function DashboardPage({
           </p>
 
           <form onSubmit={handleSubmitHero}>
+            {voice?.isListening && (
+              <VoiceListeningBar
+                interimText={voice.interimText}
+                onStop={voice.stopListening}
+                onCancel={voice.cancelListening}
+              />
+            )}
             <div className="glow-composer">
               <div className="glow-composer-inner">
                 <textarea
                   rows={1}
                   className="composer-input"
-                  placeholder="Ask AcadAI a question about your academic regulations..."
+                  placeholder="Ask AcadAI or tap the mic to speak your question..."
                   value={heroPrompt}
                   onChange={(e) => setHeroPrompt(e.target.value)}
                   onKeyDown={(e) => {
@@ -76,6 +85,25 @@ export default function DashboardPage({
                     }
                   }}
                 />
+                {voice && (
+                  <VoiceMicButton
+                    supported={voice.sttSupported}
+                    isListening={voice.isListening}
+                    onClick={() => {
+                      if (voice.isListening) {
+                        voice.stopListening();
+                      } else {
+                        voice.startListening({
+                          onUpdateText: (text) => setHeroPrompt(text),
+                          onAutoSend: (text) => {
+                            setHeroPrompt("");
+                            onAskQuestion(text, { viaVoice: true });
+                          },
+                        });
+                      }
+                    }}
+                  />
+                )}
                 <button
                   type="submit"
                   className="send-btn"

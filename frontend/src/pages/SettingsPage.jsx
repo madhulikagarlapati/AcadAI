@@ -4,9 +4,11 @@ import {
   Keyboard,
   Loader2,
   Lock,
+  Mic,
   Moon,
   Palette,
   Sun,
+  Volume2,
 } from "lucide-react";
 
 export default function SettingsPage({
@@ -14,6 +16,7 @@ export default function SettingsPage({
   onSetTheme,
   onChangePassword,
   status,
+  voice,
 }) {
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
@@ -178,6 +181,72 @@ export default function SettingsPage({
                 )}
               </button>
             </form>
+          </div>
+        </section>
+
+        <section className="panel-card">
+          <div className="panel-title">
+            <h4>
+              <Mic size={16} /> Voice Assistant Preferences
+            </h4>
+            <span className={`pill ${voice?.sttSupported ? "verified" : "oos"}`}>
+              {voice?.sttSupported ? "Speech Supported" : "Browser Limited"}
+            </span>
+          </div>
+          <div className="health-list">
+            <div className="health-row">
+              <span className="label">Speech Recognition Language</span>
+              <select
+                className="text-input"
+                style={{ padding: "6px 10px", minWidth: 180 }}
+                value={voice?.voiceLang || "en-IN"}
+                onChange={(e) => voice?.setVoiceLang(e.target.value)}
+                aria-label="Speech language"
+              >
+                <option value="en-IN">English (India · en-IN)</option>
+                <option value="en-US">English (US · en-US)</option>
+                <option value="en-GB">English (UK · en-GB)</option>
+              </select>
+            </div>
+            <div className="health-row">
+              <span className="label">Auto-submit question after speaking</span>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={Boolean(voice?.autoSubmit)}
+                  onChange={(e) => voice?.setAutoSubmit(e.target.checked)}
+                />
+                {voice?.autoSubmit ? "Enabled" : "Disabled"}
+              </label>
+            </div>
+            <div className="health-row">
+              <span className="label">Auto-read answer aloud when asked by voice</span>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={Boolean(voice?.autoSpeak)}
+                  onChange={(e) => voice?.setAutoSpeak(e.target.checked)}
+                />
+                {voice?.autoSpeak ? "Enabled" : "Disabled"}
+              </label>
+            </div>
+            <div className="health-row">
+              <span className="label">Preview Voice Playback</span>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                onClick={() =>
+                  voice?.speakText(
+                    "voice-test",
+                    "Hello! I am AcadAI, your KLH University academic rules voice assistant. Minimum attendance required for course promotion is 85 percent."
+                  )
+                }
+              >
+                <Volume2 size={14} />{" "}
+                {voice?.speakingId === "voice-test" ? "Stop Preview" : "Test Voice"}
+              </button>
+            </div>
           </div>
         </section>
 

@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Bookmark, BookOpen, Copy, Trash2 } from "lucide-react";
+import { Bookmark, BookOpen, Copy, Trash2, Volume2, VolumeX } from "lucide-react";
 import SourceCard from "../components/SourceCard";
 
 export default function SavedAnswersPage({
@@ -9,6 +9,7 @@ export default function SavedAnswersPage({
   onCopy,
   onViewSource,
   onAskAgain,
+  voice,
 }) {
   return (
     <div className="page-scroll">
@@ -65,6 +66,20 @@ export default function SavedAnswersPage({
                   </div>
                 </div>
                 <div className="msg-actions">
+                  {voice && (
+                    <button
+                      type="button"
+                      className={`action-chip-btn ${voice.speakingId === `saved-${item.id}` ? "speaking" : ""}`}
+                      onClick={() => voice.speakText(`saved-${item.id}`, item.answer)}
+                    >
+                      {voice.speakingId === `saved-${item.id}` ? (
+                        <VolumeX size={12} />
+                      ) : (
+                        <Volume2 size={12} />
+                      )}
+                      {voice.speakingId === `saved-${item.id}` ? "Stop" : "Listen"}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="action-chip-btn"

@@ -31,6 +31,7 @@ import HistoryPage from "./pages/HistoryPage";
 import SavedAnswersPage from "./pages/SavedAnswersPage";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
+import useVoiceAssistant from "./hooks/useVoiceAssistant";
 
 const THEME_KEY = "acadai_theme";
 
@@ -74,6 +75,8 @@ export default function App() {
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const voice = useVoiceAssistant({ onNotify: addToast });
 
   const copyToClipboard = useCallback(
     async (text, msg = "Copied to clipboard.") => {
@@ -171,6 +174,8 @@ export default function App() {
   };
 
   const handleLogout = async () => {
+    voice.stopSpeaking();
+    voice.cancelListening();
     try {
       await logoutAccount();
     } catch {
@@ -288,7 +293,7 @@ export default function App() {
     });
   };
 
-  const handleAsk = async (rawQuestion, { replaceLast = false } = {}) => {
+  const handleAsk = async (rawQuestion, { replaceLast = false, viaVoice = false } = {}) => {
     const question = (rawQuestion || "").trim();
     if (question.length < 3 || isLoading) return;
 
@@ -366,6 +371,9 @@ export default function App() {
       );
       syncConversation(targetSessionId, targetTitle, finalMessages);
       setBackendError(null);
+      if (viaVoice && voice.autoSpeak && data.answer) {
+        voice.speakText(aiMsg.id, data.answer);
+      }
     } catch (err) {
       const errorMessage = err?.message || "Failed to retrieve an answer from AcadAI.";
       const errMsg = {
@@ -580,9 +588,10 @@ export default function App() {
                 sessions={sessions}
                 savedCount={savedItems.length}
                 recentQueries={recentQueries}
-                onAskQuestion={(q) => handleAsk(q)}
+                onAskQuestion={(q, opts) => handleAsk(q, opts)}
                 onSelectSession={handleSelectSession}
                 onSelectView={setActiveView}
+                voice={voice}
               />
             )}
 
@@ -591,7 +600,7 @@ export default function App() {
                 messages={activeMessages}
                 input={input}
                 onInputChange={setInput}
-                onSubmit={(q) => handleAsk(q)}
+                onSubmit={(q, opts) => handleAsk(q, opts)}
                 isLoading={isLoading}
                 loadingStage={loadingStage}
                 onViewSource={setSelectedSource}
@@ -603,6 +612,7 @@ export default function App() {
                 onClearCurrentChat={handleClearCurrentChat}
                 onOpenCommandPalette={() => setPaletteOpen(true)}
                 totalPages={status?.total_pages || 0}
+                voice={voice}
               />
             )}
 
@@ -636,6 +646,7 @@ export default function App() {
                 onCopy={copyToClipboard}
                 onViewSource={setSelectedSource}
                 onAskAgain={(q) => handleAsk(q)}
+                voice={voice}
               />
             )}
 
@@ -653,6 +664,7 @@ export default function App() {
                 onSetTheme={handleSetTheme}
                 onChangePassword={handleChangePassword}
                 status={status}
+                voice={voice}
               />
             )}
           </main>

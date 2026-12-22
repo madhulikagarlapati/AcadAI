@@ -12,6 +12,8 @@ import {
   RefreshCw,
   ShieldAlert,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import SourceCard from "./SourceCard";
 
@@ -24,6 +26,8 @@ export default function MessageBubble({
   isSaved,
   onRegenerate,
   canRegenerate,
+  onSpeak,
+  isSpeaking,
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -93,6 +97,18 @@ export default function MessageBubble({
           </div>
 
           <div className="msg-actions">
+            {onSpeak && (
+              <button
+                type="button"
+                className={`action-chip-btn ${isSpeaking ? "speaking" : ""}`}
+                onClick={() => onSpeak(message.id, message.content)}
+                title={isSpeaking ? "Stop reading aloud" : "Read answer aloud"}
+                aria-pressed={isSpeaking}
+              >
+                {isSpeaking ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                {isSpeaking ? "Stop" : "Listen"}
+              </button>
+            )}
             {canRegenerate && onRegenerate && (
               <button
                 type="button"

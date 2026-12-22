@@ -7,6 +7,7 @@ import {
 } from "../constants";
 import MessageBubble from "../components/MessageBubble";
 import LoadingSkeleton from "../components/LoadingSkeleton";
+import { VoiceListeningBar, VoiceMicButton } from "../components/VoiceMicButton";
 
 export default function AssistantPage({
   messages,
@@ -24,6 +25,7 @@ export default function AssistantPage({
   onClearCurrentChat,
   onOpenCommandPalette,
   totalPages,
+  voice,
 }) {
   const endRef = useRef(null);
 
@@ -147,6 +149,8 @@ export default function AssistantPage({
                   isSaved={savedKeys.has(saveKey)}
                   onRegenerate={onRegenerate}
                   canRegenerate={isLastAssistant && Boolean(prevUser) && !isLoading}
+                  onSpeak={voice?.speakText}
+                  isSpeaking={voice?.speakingId === msg.id}
                 />
               );
             })
@@ -185,12 +189,19 @@ export default function AssistantPage({
             }
           }}
         >
+          {voice?.isListening && (
+            <VoiceListeningBar
+              interimText={voice.interimText}
+              onStop={voice.stopListening}
+              onCancel={voice.cancelListening}
+            />
+          )}
           <div className="glow-composer">
             <div className="glow-composer-inner">
               <textarea
                 className="composer-input"
                 rows={1}
-                placeholder="Ask about attendance, grading, betterment, distinction, credits, or branch transfer..."
+                placeholder="Ask or click the mic to speak about attendance, grading, credits, or exams..."
                 value={input}
                 onChange={(e) => {
                   onInputChange(e.target.value);
@@ -208,6 +219,23 @@ export default function AssistantPage({
                 disabled={isLoading}
                 aria-label="Ask AcadAI"
               />
+              {voice && (
+                <VoiceMicButton
+                  supported={voice.sttSupported}
+                  isListening={voice.isListening}
+                  disabled={isLoading}
+                  onClick={() => {
+                    if (voice.isListening) {
+                      voice.stopListening();
+                    } else {
+                      voice.startListening({
+                        onUpdateText: (text) => onInputChange(text),
+                        onAutoSend: (text) => onSubmit(text, { viaVoice: true }),
+                      });
+                    }
+                  }}
+                />
+              )}
               <button
                 type="submit"
                 className="send-btn"
@@ -222,7 +250,8 @@ export default function AssistantPage({
             <span>
               <span className="kbd">Enter</span> send ·{" "}
               <span className="kbd">Shift + Enter</span> newline ·{" "}
-              <span className="kbd">Ctrl + K</span> command search
+              <span className="kbd">Ctrl + K</span> search ·{" "}
+              Mic for voice
             </span>
             <span>All answers grounded in KLH_Document.pdf via FAISS + Gemini</span>
           </div>
